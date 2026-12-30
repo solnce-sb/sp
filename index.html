@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proxy Manager</title>
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --fg: #e0e0e0;
+            --card-bg: #141414;
+            --card-border: #333;
+            --input-bg: #141414;
+            --input-border: #333;
+            --input-fg: #e0e0e0;
+            --primary: #2b7fff;
+            --success: #28a745;
+            --danger: #dc3545;
+            --secondary: #333;
+            --secondary-fg: #fff;
+            --badge-bg: #1a5fb4;
+            --badge2-bg: #6f42c1;
+            --badge3-bg: #17a2b8;
+            --badge4-bg: #e8590c;
+            --badge5-bg: #d63384;
+            --hint: #666;
+            --meta: #666;
+            --link: #2b7fff;
+            --result-bg: #0f2b1f;
+            --result-border: #28a745;
+            --result-code: #0a0a0a;
+            --result-code-border: #1a3a2a;
+            --result-code-fg: #4ade80;
+            --tab-inactive: #666;
+            --header-border: #333;
+            --auto-block-bg: #0f0f0f;
+            --auto-block-border: #222;
+            --modal-overlay: rgba(0,0,0,0.85);
+            --login-box-bg: #141414;
+            --sub-link-bg: #0a0a0a;
+            --sub-link-border: #222;
+            --error: #ff4444;
+        }
+        body.light {
+            --bg: #f5f5f7;
+            --fg: #1a1a1a;
+            --card-bg: #ffffff;
+            --card-border: #e0e0e0;
+            --input-bg: #ffffff;
+            --input-border: #d0d0d0;
+            --input-fg: #1a1a1a;
+            --primary: #0066cc;
+            --success: #28a745;
+            --danger: #dc3545;
+            --secondary: #e0e0e0;
+            --secondary-fg: #333;
+            --badge-bg: #0066cc;
+            --badge2-bg: #6f42c1;
+            --badge3-bg: #17a2b8;
+            --badge4-bg: #e8590c;
+            --badge5-bg: #d63384;
+            --hint: #888;
+            --meta: #888;
+            --link: #0066cc;
+            --result-bg: #e8f5e9;
+            --result-border: #28a745;
+            --result-code: #f0f0f0;
+            --result-code-border: #c8e6c9;
+            --result-code-fg: #2e7d32;
+            --tab-inactive: #888;
+            --header-border: #e0e0e0;
+            --auto-block-bg: #fafafa;
+            --auto-block-border: #e0e0e0;
+            --modal-overlay: rgba(0,0,0,0.5);
+            --login-box-bg: #ffffff;
+            --sub-link-bg: #f5f5f5;
+            --sub-link-border: #e0e0e0;
+            --error: #dc3545;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+            transition: background 0.3s, color 0.3s;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+        h2 { color: var(--fg); border-bottom: 1px solid var(--header-border); padding-bottom: 10px; margin-top: 0; }
+        h3 { color: var(--fg); margin-top: 30px; opacity: 0.8; }
+
+        label { display: block; margin: 15px 0 5px; font-weight: 500; color: var(--hint); font-size: 14px; }
+        input[type="text"], input[type="password"], textarea, select {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--input-fg);
+            padding: 12px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s, background 0.3s, color 0.3s;
+        }
+        input[type="text"]:focus, input[type="password"]:focus, textarea:focus, select:focus { border-color: var(--primary); }
+        textarea { resize: vertical; min-height: 120px; }
+        select { appearance: none; cursor: pointer; }
+
+        .hint { color: var(--hint); font-size: 12px; margin-top: 4px; }
+        .error { color: var(--error); font-size: 14px; margin-top: 8px; }
+        .success { color: var(--success); font-size: 14px; margin-top: 8px; }
+
+        button {
+            margin-top: 12px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--secondary);
+            color: var(--secondary-fg);
+        }
+        button:hover { opacity: 0.9; transform: translateY(-1px); }
+        button:active { transform: translateY(0); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-secondary { background: var(--secondary); color: var(--secondary-fg); }
+        .btn-copy { background: var(--badge-bg); color: #fff; padding: 6px 12px; font-size: 12px; margin-top: 0; }
+
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        .login-box {
+            max-width: 400px;
+            margin: 100px auto;
+            background: var(--login-box-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .login-box h2 { border: none; text-align: center; }
+
+        .sub-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .sub-info { flex: 1; min-width: 200px; }
+        .sub-name { font-weight: 600; color: var(--fg); font-size: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .sub-meta { color: var(--meta); font-size: 12px; margin-top: 4px; }
+        .sub-link {
+            color: var(--link);
+            font-size: 12px;
+            word-break: break-all;
+            margin-top: 6px;
+            font-family: monospace;
+            background: var(--sub-link-bg);
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--sub-link-border);
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .sub-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .badge {
+            background: var(--badge-bg);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-purple { background: var(--badge2-bg); }
+        .badge-cyan { background: var(--badge3-bg); }
+        .badge-orange { background: var(--badge4-bg); }
+        .badge-pink { background: var(--badge5-bg); }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--modal-overlay);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 24px;
+            width: 100%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-header h3 { margin: 0; }
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--hint);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            margin: 0;
+        }
+        .close-btn:hover { color: var(--fg); }
+
+        .result-box {
+            background: var(--result-bg);
+            border: 1px solid var(--result-border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+            display: none;
+        }
+        .result-box.active { display: block; }
+        .result-box .link-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-top: 10px;
+        }
+        .result-box code {
+            background: var(--result-code);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 13px;
+            word-break: break-all;
+            flex: 1;
+            border: 1px solid var(--result-code-border);
+            color: var(--result-code-fg);
+            transition: background 0.3s, border-color 0.3s, color 0.3s;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--header-border);
+            padding-bottom: 0;
+            overflow-x: auto;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            color: var(--tab-inactive);
+            font-weight: 500;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .tab:hover { color: var(--fg); }
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .auto-block {
+            display: none;
+            margin-top: 16px;
+            padding: 16px;
+            background: var(--auto-block-bg);
+            border: 1px solid var(--auto-block-border);
+            border-radius: 8px;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .auto-block.active { display: block; }
+        .auto-urls { display: flex; flex-direction: column; gap: 8px; }
+        .auto-urls input { margin-top: 0; }
+        .auto-url-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .auto-url-row input[type="text"] { flex: 1; margin-top: 0; }
+        .auto-url-row input.auto-url-hwid,
+        .auto-url-row input.edit-auto-url-hwid {
+            flex: 1 0 100%;
+            margin-top: 4px;
+        }
+        .incy-check { display: flex; align-items: center; gap: 4px; font-size: 11px; white-space: nowrap; cursor: pointer; padding: 0 4px; margin: 0; }
+        .incy-check input { width: auto; margin: 0; }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--auto-block-border);
+        }
+        .auto-section {
+            display: none;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--auto-block-border);
+        }
+        .auto-section.active { display: block; }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .panel-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .panel-header h2 {
+            margin: 0;
+            border: none;
+            padding: 0;
+        }
+        .user-badge {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 13px;
+            color: var(--primary);
+        }
+        .panel-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .panel-actions button {
+            margin-top: 0;
+            padding: 8px 12px;
+        }
+
+        .flags-section {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--auto-block-border);
+        }
+        .flags-section label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .flags-section label input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .source-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .source-url {
+            font-family: monospace;
+            font-size: 12px;
+            color: var(--link);
+            word-break: break-all;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--auto-block-border);
+        }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .metric {
+            background: var(--auto-block-bg);
+            border: 1px solid var(--auto-block-border);
+            border-radius: 6px;
+            padding: 8px 10px;
+        }
+        .metric-label {
+            font-size: 11px;
+            color: var(--hint);
+            margin-bottom: 2px;
+        }
+        .metric-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--fg);
+        }
+        .progress-wrap {
+            margin-bottom: 10px;
+        }
+        .progress-label {
+            font-size: 12px;
+            color: var(--hint);
+            margin-bottom: 4px;
+        }
+        .progress-bg {
+            background: var(--auto-block-border);
+            border-radius: 4px;
+            height: 8px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: var(--primary);
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+        .source-footer {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--fg);
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .list-header h3 {
+            margin: 0;
+            color: var(--fg);
+        }
+
+        .copyright-footer {
+            margin-top: 40px;
+            padding: 20px 0;
+            border-top: 1px solid var(--header-border);
+            text-align: center;
+            font-size: 12px;
+            color: var(--hint);
+        }
+        .copyright-footer a { color: var(--link); text-decoration: none; }
+        .copyright-footer .copy-heart { color: #e25555; }
+
+        @media (max-width: 600px) {
+            .sub-card { flex-direction: column; align-items: flex-start; }
+            .panel-header { flex-direction: column; align-items: flex-start; }
+            .modal-actions { flex-direction: column; }
+            .modal-actions button { width: 100%; justify-content: center; }
+            .metrics-grid { grid-template-columns: 1fr; }
+            .list-header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+<!-- Экран логина -->
+<div id="loginScreen" class="screen active">
+    <div class="login-box">
+        <h2>🔐 Proxy Manager</h2>
+        <p style="color:var(--hint); font-size:14px;">Введите логин и пароль для входа</p>
+        <input type="text" id="loginInput" placeholder="Логин" autocomplete="off" style="text-align:center; margin-top:20px;">
+        <input type="password" id="passwordInput" placeholder="Пароль" autocomplete="off" style="text-align:center; margin-top:12px;">
+        <div class="hint">Логин: a-z, 0-9, _, - (макс. 32 символа). Новый аккаунт создаётся автоматически.</div>
+        <div id="loginError" class="error"></div>
+        <button class="btn-primary" onclick="doLogin()" style="width:100%; margin-top:16px;">Войти</button>
+    </div>
+</div>
+
+<!-- Экран панели -->
+<div id="panelScreen" class="screen">
+    <div class="panel-header">
+        <div class="panel-header-left">
+            <h2>🛰 Proxy Manager</h2>
+            <span class="user-badge">👤 <span id="displayLogin">---</span></span>
+        </div>
+        <div class="panel-actions">
+            <button class="btn-secondary" onclick="toggleTheme()" id="themeBtn" style="font-size:16px;">☀️</button>
+            <button class="btn-secondary" onclick="openSettings()">⚙️ Настройки</button>
+            <button class="btn-secondary" onclick="doLogout()">🚪 Выйти</button>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('create')">➕ Создать</div>
+        <div class="tab" onclick="switchTab('list')">📋 Мои</div>
+        <div class="tab" onclick="switchTab('public')">🌐 Публичные</div>
+    </div>
+
+    <!-- Вкладка создания -->
+    <div id="tab-create" class="tab-content active">
+        <label for="subName">Название подписки:</label>
+        <input type="text" id="subName" placeholder="Моя подписка №1">
+        <div class="hint">Любое название. В ссылке будет зашифрованный хеш.</div>
+
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:12px;">
+            <input type="checkbox" id="autoToggle" onchange="toggleAuto()" style="width:auto;">
+            <span>🔄 Автообновление (подписка будет автоматически обновляться из указанных URL)</span>
+        </label>
+
+        <div id="autoBlock" class="auto-block">
+            <label>URL подписок для автообновления (макс. 5):</label>
+            <div id="autoUrls" class="auto-urls">
+                <div class="auto-url-row">
+                    <input type="text" class="auto-url" placeholder="https://example.com/sub?token=...">
+                    <label class="incy-check" title="Ссылка INCY (incy://crypt1/… или подписка панели INCY) — запрашивается профилем INCY"><input type="checkbox" class="auto-url-incy"><span>incy</span></label>
+                    <input type="text" class="auto-url-hwid" placeholder="HWID для этой ссылки (опционально)" autocomplete="off" spellcheck="false" style="display:none;">
+                </div>
+            </div>
+            <button class="btn-secondary" onclick="addAutoUrl()" id="addUrlBtn" style="margin-top:8px; padding:6px 12px; font-size:12px;">+ Добавить URL</button>
+
+            <label style="margin-top:16px;">Период обновления:</label>
+            <select id="autoPeriod">
+                <option value="900">15 минут</option>
+                <option value="1200">20 минут</option>
+                <option value="1500">25 минут</option>
+                <option value="1800">30 минут</option>
+                <option value="3600" selected>1 час</option>
+                <option value="10800">3 часа</option>
+                <option value="21600">6 часов</option>
+                <option value="43200">12 часов</option>
+                <option value="86400">24 часа</option>
+            </select>
+            <div class="hint">Минимум 30 минут. При запросе клиентом ?i=hash файл обновится автоматически, если прошло больше выбранного времени.</div>
+
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:16px;">
+                <input type="checkbox" id="autoHwidCommon" checked onchange="togglePerUrlHwid('auto')" style="width:auto;">
+                <span>Общий HWID для всех ссылок</span>
+            </label>
+            <div id="autoHwidCommonWrap" style="margin-top:8px;">
+                <input type="text" id="autoHwid" placeholder="16 hex, напр. 4e1fff59b1adc995" autocomplete="off" spellcheck="false">
+                <div class="hint">Если задан — все источники этой подписки будут запрашиваться с этим HWID. Пусто — HWID профиля из настроек.</div>
+            </div>
+            <div class="hint" style="margin-top:8px;">Снимите галочку — под каждой ссылкой появится своё поле HWID (только для Happ-источников).</div>
+        </div>
+
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:16px;">
+            <input type="checkbox" id="dedupToggle" style="width:auto;">
+            <span>🔄 Удалять дублирующиеся прокси (дедупликация)</span>
+        </label>
+
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:8px;">
+            <input type="checkbox" id="commentsToggle" style="width:auto;">
+            <span>💬 Сохранять комментарии из подписок (строки с #)</span>
+        </label>
+
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:8px;">
+            <input type="checkbox" id="publicToggle" style="width:auto;">
+            <span>🌐 Публичная подписка (видна всем пользователям)</span>
+        </label>
+
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:8px;">
+            <input type="checkbox" id="base64Toggle" style="width:auto;">
+            <span>🔢 Кодировать в Base64 (при выдаче подписки)</span>
+        </label>
+
+        <label for="proxies" style="margin-top:16px;">Прокси (по одной ссылке на строку):</label>
+        <textarea id="proxies" placeholder="vless://...&#10;vmess://...&#10;trojan://..."></textarea>
+        <div class="hint">Поддерживаются: vless, vmess, ss, ssr, trojan, hysteria, hysteria2, tuic, wireguard, sn</div>
+
+        <label for="subUrl">Или ссылка на подписку (однократно при создании):</label>
+        <input type="text" id="subUrl" placeholder="https://example.com/subscription?token=...">
+        <div class="hint">Будет скачана и добавлена один раз. Для регулярного обновления используйте автообновление.</div>
+        <label class="incy-check" style="margin-top:8px; font-size:12px;" title="Ссылка INCY — запрашивается профилем INCY"><input type="checkbox" id="subUrlIncy"><span>это incy-ссылка</span></label>
+
+        <button class="btn-success" onclick="saveSub()">💾 Сохранить подписку</button>
+        <div id="saveError" class="error"></div>
+
+        <div id="saveResult" class="result-box">
+            <div style="font-weight:600; color:var(--result-code-fg);">✅ Подписка сохранена!</div>
+            <div style="margin-top:8px; color:var(--hint); font-size:13px;">Ссылка для клиента:</div>
+            <div class="link-row">
+                <code id="resultLink"></code>
+                <button class="btn-copy" onclick="copyResult()">📋 Копировать</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Вкладка моих подписок -->
+    <div id="tab-list" class="tab-content">
+        <div class="list-header">
+            <h3>📋 Мои подписки</h3>
+            <button class="btn-secondary" id="updateAllBtn" onclick="forceUpdateAll()">🔄 Обновить все</button>
+        </div>
+        <div id="subsList">
+            <div style="color:var(--hint); text-align:center; padding:40px;">Загрузка...</div>
+        </div>
+    </div>
+
+    <!-- Вкладка публичных подписок -->
+    <div id="tab-public" class="tab-content">
+        <div id="publicSubsList">
+            <div style="color:var(--hint); text-align:center; padding:40px;">Загрузка...</div>
+        </div>
+    </div>
+
+    <div class="copyright-footer">
+        <div class="copy-line">
+            <span class="copy-heart">❤</span> Сделано с любовью — <strong>Proxy Manager</strong>
+        </div>
+        <div class="copy-line">
+            Автор: <a href="https://t.me/bober41" target="_blank" rel="noopener">@bober41</a>
+            ·
+            Исходный код: <a href="https://github.com/eldevex/Proxy-Manager" target="_blank" rel="noopener">GitHub</a>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка редактирования -->
+<div id="editModal" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <h3>✏️ Редактировать подписку</h3>
+                <div id="editFlags" style="color:var(--hint); font-size:12px; margin-top:4px;"></div>
+            </div>
+            <button class="close-btn" onclick="closeEdit()">&times;</button>
+        </div>
+
+        <input type="hidden" id="editHash">
+        <input type="hidden" id="editName">
+
+        <label>Содержимое файла:</label>
+        <textarea id="editContent" rows="8"></textarea>
+        <div class="hint">Каждая строка — отдельная ссылка на прокси</div>
+
+        <div class="flags-section">
+            <h4 style="margin:0 0 12px 0; color:var(--fg); font-size:14px;">⚙️ Флаги подписки</h4>
+            <label>
+                <input type="checkbox" id="editDedupToggle" onchange="autoSaveFlag('dedup', this.checked)">
+                <span>🔄 Удалять дублирующиеся прокси (дедупликация)</span>
+            </label>
+            <label>
+                <input type="checkbox" id="editCommentsToggle" onchange="autoSaveFlag('keep_comments', this.checked)">
+                <span>💬 Сохранять комментарии из подписок (строки с #)</span>
+            </label>
+            <label>
+                <input type="checkbox" id="editPublicToggle" onchange="autoSaveFlag('public', this.checked)">
+                <span>🌐 Публичная подписка (видна всем пользователям)</span>
+            </label>
+            <label>
+                <input type="checkbox" id="editBase64Toggle" onchange="autoSaveFlag('base64', this.checked)">
+                <span>🔢 Кодировать в Base64 (при выдаче подписки)</span>
+            </label>
+        </div>
+
+        <div id="editMakeAutoWrap" style="display:none; margin-top:16px; padding:16px; background:var(--auto-block-bg); border:1px solid var(--auto-block-border); border-radius:8px;">
+            <div style="font-weight:600; color:var(--fg); margin-bottom:8px;">🔄 Автообновление выключено</div>
+            <div class="hint" style="margin-bottom:12px;">Превратите подписку в автообновляемую: укажите до 5 URL, период и (при желании) свой HWID.</div>
+            <button class="btn-primary" onclick="makeAuto()">🔄 Сделать автообновляемым</button>
+        </div>
+
+        <div id="editAutoSection" class="auto-section">
+            <h3 style="margin-top:0; color:var(--primary);">🔄 Настройки автообновления</h3>
+
+            <label>URL подписок (макс. 5):</label>
+            <div id="editAutoUrls" class="auto-urls"></div>
+
+            <label style="margin-top:12px;">Период обновления:</label>
+            <select id="editAutoPeriod">
+                <option value="900">15 минут</option>
+                <option value="1200">20 минут</option>
+                <option value="1500">25 минут</option>
+                <option value="1800">30 минут</option>
+                <option value="3600" selected>1 час</option>
+                <option value="10800">3 часа</option>
+                <option value="21600">6 часов</option>
+                <option value="43200">12 часов</option>
+                <option value="86400">24 часа</option>
+            </select>
+
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:12px;">
+                <input type="checkbox" id="editAutoHwidCommon" checked onchange="togglePerUrlHwid('edit')" style="width:auto;">
+                <span>Общий HWID для всех ссылок</span>
+            </label>
+            <div id="editAutoHwidCommonWrap" style="margin-top:8px;">
+                <input type="text" id="editAutoHwid" placeholder="16 hex, напр. 4e1fff59b1adc995" autocomplete="off" spellcheck="false">
+                <div class="hint">Если задан — все источники этой подписки будут запрашиваться с этим HWID. Пусто — HWID профиля из настроек.</div>
+            </div>
+            <div class="hint" style="margin-top:8px;">Снимите галочку — под каждой ссылкой появится своё поле HWID.</div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn-success" onclick="saveAll()">💾 Сохранить всё</button>
+            <button class="btn-secondary" onclick="appendToSub()">📥 Добавить из подписки</button>
+            <button class="btn-danger" onclick="clearSub()">🧹 Очистить содержимое</button>
+        </div>
+
+        <div id="editAppendWrap" style="display:none; margin-top:16px;">
+            <label>Ссылка на подписку для добавления:</label>
+            <input type="text" id="editAppendUrl" placeholder="https://example.com/sub?token=...">
+            <div class="hint">Будет скачано и дописано в конец текущего файла</div>
+            <button class="btn-success" onclick="doAppend()" style="margin-top:8px;">✅ Подтвердить добавление</button>
+            <button class="btn-secondary" onclick="cancelAppend()" style="margin-top:8px;">Отмена</button>
+        </div>
+
+        <div id="editError" class="error"></div>
+    </div>
+</div>
+
+<!-- Модалка информации об источниках -->
+<div id="sourcesInfoModal" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>📊 Информация об источниках</h3>
+            <button class="close-btn" onclick="closeSourcesInfo()">&times;</button>
+        </div>
+        <input type="hidden" id="sourcesInfoHash">
+        <div id="sourcesInfoList">
+            <div style="color:var(--hint); text-align:center; padding:20px;">Загрузка...</div>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка настроек пользователя -->
+<div id="settingsModal" class="modal-overlay">
+    <div class="modal" style="max-width: 500px;">
+        <div class="modal-header">
+            <h3>⚙️ Настройки пользователя</h3>
+            <button class="close-btn" onclick="closeSettings()">&times;</button>
+        </div>
+
+        <input type="hidden" id="settingsHwid">
+
+        <label style="margin-top:14px;">Свой HWID (вместо генерации из seed):</label>
+        <input type="text" id="settingsHwidCustom" placeholder="16 hex-символов, напр. 4e1fff59b1adc995" autocomplete="off" spellcheck="false">
+        <div class="hint">Если заполнено — в заголовке X-Hwid уходит именно этот HWID, и он же используется в ссылках вида ?i=. Пусто — HWID считается из seed.</div>
+        <div class="hint" id="settingsHwidCurrent" style="font-weight:600;"></div>
+
+        <label style="margin-top:14px;">HWID для INCY (UUID):</label>
+        <input type="text" id="settingsHwidIncy" placeholder="D7E0268E-3C47-8A9F-609C-0D9F27E2640A" autocomplete="off" spellcheck="false">
+        <div class="hint">Используется ТОЛЬКО для подписок с галочкой incy. Пусто — берётся HWID профиля Happ (преобразованный в UUID). На подписки Happ и обычные не влияет.</div>
+        <div class="hint" id="settingsHwidIncyCurrent" style="font-weight:600;"></div>
+
+        <div style="margin-top:16px;">
+            <button class="btn-success" onclick="saveSettings()">💾 Сохранить настройки</button>
+        </div>
+        <div id="settingsError" class="error"></div>
+    </div>
+</div>
+
+</div>
+
+<script>
+/* ============================================================
+ *  GitHub Pages frontend
+ *  Все запросы — на внешний PHP-бэкенд (alwaysdata).
+ *  Секретов здесь нет: ни ключей, ни паролей, ни данных.
+ * ============================================================ */
+const API_URL = 'https://daniproj.alwaysdata.net';
+const SUB_BASE_URL = 'https://daniproj.alwaysdata.net';
+
+let currentLogin = localStorage.getItem('pm_login') || '';
+let currentPassword = localStorage.getItem('pm_password') || '';
+
+if (currentLogin && currentPassword) {
+    showPanel();
+    loadSubs();
+}
+
+function doLogin() {
+    const login = document.getElementById('loginInput').value.trim();
+    const password = document.getElementById('passwordInput').value;
+
+    if (!login || !/^[a-zA-Z0-9_\-]+$/.test(login)) {
+        document.getElementById('loginError').textContent = 'Логин может содержать только a-z, 0-9, _, - (макс. 32 символа)';
+        return;
+    }
+    if (!password) {
+        document.getElementById('loginError').textContent = 'Введите пароль';
+        return;
+    }
+
+    document.getElementById('loginError').textContent = '';
+    const btn = event.target;
+    btn.disabled = true;
+    btn.textContent = 'Вход...';
+
+    fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'login', login, password })
+    })
+    .then(r => r.json())
+    .then(data => {
+        btn.disabled = false;
+        btn.textContent = 'Войти';
+        if (!data.success) {
+            document.getElementById('loginError').textContent = data.error;
+            return;
+        }
+        currentLogin = login;
+        currentPassword = password;
+        localStorage.setItem('pm_login', login);
+        localStorage.setItem('pm_password', password);
+        document.getElementById('loginError').textContent = '';
+        showPanel();
+        loadSubs();
+    })
+    .catch(() => {
+        btn.disabled = false;
+        btn.textContent = 'Войти';
+        document.getElementById('loginError').textContent = 'Ошибка сети (проверьте, что API доступен)';
+    });
+}
+
+function doLogout() {
+    localStorage.removeItem('pm_login');
+    localStorage.removeItem('pm_password');
+    currentLogin = '';
+    currentPassword = '';
+    document.getElementById('loginInput').value = '';
+    document.getElementById('passwordInput').value = '';
+    document.getElementById('loginScreen').classList.add('active');
+    document.getElementById('panelScreen').classList.remove('active');
+}
+
+function showPanel() {
+    document.getElementById('loginScreen').classList.remove('active');
+    document.getElementById('panelScreen').classList.add('active');
+    document.getElementById('displayLogin').textContent = currentLogin;
+    applyTheme();
+}
+
+function applyTheme() {
+    const theme = localStorage.getItem('pm_theme') || 'dark';
+    document.body.classList.toggle('light', theme === 'light');
+    const btn = document.getElementById('themeBtn');
+    if (btn) btn.textContent = theme === 'light' ? '🌙' : '☀️';
+}
+
+function toggleTheme() {
+    const current = localStorage.getItem('pm_theme') || 'dark';
+    const next = current === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('pm_theme', next);
+    applyTheme();
+}
+
+function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+    if (tab === 'list') loadSubs();
+    if (tab === 'public') loadPublicSubs();
+}
+
+function toggleAuto() {
+    const checked = document.getElementById('autoToggle').checked;
+    document.getElementById('autoBlock').classList.toggle('active', checked);
+}
+
+function makeUrlRow(inputClass, checkboxClass, value, hwidValue) {
+    const row = document.createElement('div');
+    row.className = 'auto-url-row';
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = inputClass;
+    input.placeholder = 'https://example.com/sub?token=...';
+    input.value = value || '';
+
+    const label = document.createElement('label');
+    label.className = 'incy-check';
+    label.title = 'Ссылка INCY — запрашивается профилем INCY';
+
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.className = checkboxClass;
+
+    const span = document.createElement('span');
+    span.textContent = 'incy';
+
+    label.appendChild(cb); label.appendChild(span);
+    row.appendChild(input); row.appendChild(label);
+
+    const hwidClass = (inputClass === 'auto-url') ? 'auto-url-hwid' : 'edit-auto-url-hwid';
+    const hwidInput = document.createElement('input');
+    hwidInput.type = 'text';
+    hwidInput.className = hwidClass;
+    hwidInput.placeholder = 'HWID для этой ссылки (опционально)';
+    hwidInput.value = hwidValue || '';
+    hwidInput.autocomplete = 'off';
+    hwidInput.spellcheck = false;
+    hwidInput.style.display = 'none';
+    row.appendChild(hwidInput);
+
+    return row;
+}
+
+function togglePerUrlHwid(mode) {
+    const isAuto = (mode === 'auto');
+    const commonCb    = document.getElementById(isAuto ? 'autoHwidCommon' : 'editAutoHwidCommon');
+    const commonWrap  = document.getElementById(isAuto ? 'autoHwidCommonWrap' : 'editAutoHwidCommonWrap');
+    const commonInput = document.getElementById(isAuto ? 'autoHwid' : 'editAutoHwid');
+    const container   = document.getElementById(isAuto ? 'autoUrls' : 'editAutoUrls');
+    const common = commonCb ? commonCb.checked : true;
+    if (commonWrap)  commonWrap.style.display  = common ? 'block' : 'none';
+    if (commonInput) commonInput.disabled      = !common;
+    if (container) {
+        const hwidClass = isAuto ? 'auto-url-hwid' : 'edit-auto-url-hwid';
+        container.querySelectorAll('.' + hwidClass).forEach(el => {
+            el.style.display = common ? 'none' : 'block';
+        });
+    }
+}
+
+function addAutoUrl() {
+    const container = document.getElementById('autoUrls');
+    if (container.children.length >= 5) return;
+    container.appendChild(makeUrlRow('auto-url', 'auto-url-incy', ''));
+    if (typeof togglePerUrlHwid === 'function') togglePerUrlHwid('auto');
+    if (container.children.length >= 5) {
+        document.getElementById('addUrlBtn').style.display = 'none';
+    }
+}
+
+async function api(action, data) {
+    const payload = { ...data, action, login: currentLogin, password: currentPassword };
+    const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+    return res.json();
+}
+
+async function saveSub() {
+    const name = document.getElementById('subName').value.trim();
+    const proxies = document.getElementById('proxies').value;
+    const subUrl = document.getElementById('subUrl').value.trim();
+    const subUrlIncy = document.getElementById('subUrlIncy').checked ? 1 : 0;
+    const auto = document.getElementById('autoToggle').checked ? 1 : 0;
+    const dedup = document.getElementById('dedupToggle').checked ? 1 : 0;
+    const keep_comments = document.getElementById('commentsToggle').checked ? 1 : 0;
+    const public_flag = document.getElementById('publicToggle').checked ? 1 : 0;
+    const base64 = document.getElementById('base64Toggle').checked ? 1 : 0;
+
+    document.getElementById('saveError').textContent = '';
+    document.getElementById('saveResult').classList.remove('active');
+
+    if (!name) {
+        document.getElementById('saveError').textContent = 'Укажите название подписки';
+        return;
+    }
+
+    let urls = [];
+    let incy_flags = [];
+    let period = 0;
+    let autoHwidMode = 'common';
+    let autoHwid = '';
+    let autoHwids = {};
+    if (auto) {
+        const commonCb = document.getElementById('autoHwidCommon');
+        const common = commonCb ? commonCb.checked : true;
+        autoHwidMode = common ? 'common' : 'per_url';
+        document.querySelectorAll('#autoUrls .auto-url').forEach(inp => {
+            const v = inp.value.trim();
+            if (!v) return;
+            urls.push(v);
+            const row = inp.closest('.auto-url-row');
+            const cb = row ? row.querySelector('.auto-url-incy') : null;
+            incy_flags.push(cb && cb.checked ? 1 : 0);
+            if (!common) {
+                const hwInput = row ? row.querySelector('.auto-url-hwid') : null;
+                const hv = hwInput ? hwInput.value.trim() : '';
+                if (hv) autoHwids[v] = hv;
+            }
+        });
+        period = parseInt(document.getElementById('autoPeriod').value);
+        if (common) {
+            const ahEl = document.getElementById('autoHwid');
+            autoHwid = ahEl ? ahEl.value.trim() : '';
+        }
+        if (urls.length === 0) {
+            document.getElementById('saveError').textContent = 'Укажите хотя бы один URL для автообновления';
+            return;
+        }
+    } else if (!proxies.trim() && !subUrl) {
+        document.getElementById('saveError').textContent = 'Добавьте прокси или укажите ссылку на подписку';
+        return;
+    }
+
+    const btn = event.target;
+    btn.disabled = true;
+    btn.textContent = 'Сохранение...';
+
+    try {
+        const data = await api('save_sub', { name, proxies, sub_url: subUrl, sub_url_incy: subUrlIncy, auto, urls, incy_flags, period, hwid_mode: autoHwidMode, hwid: autoHwid, hwids: autoHwids, dedup, keep_comments, public: public_flag, base64 });
+        btn.disabled = false;
+        btn.textContent = '💾 Сохранить подписку';
+
+        if (!data.success) {
+            document.getElementById('saveError').textContent = data.error;
+            return;
+        }
+
+        document.getElementById('saveResult').classList.add('active');
+        document.getElementById('resultLink').textContent = SUB_BASE_URL + '/' + data.link;
+
+        document.getElementById('subName').value = '';
+        document.getElementById('proxies').value = '';
+        document.getElementById('subUrl').value = '';
+        const ahReset = document.getElementById('autoHwid');
+        if (ahReset) ahReset.value = '';
+        const ahCommonReset = document.getElementById('autoHwidCommon');
+        if (ahCommonReset) ahCommonReset.checked = true;
+        document.getElementById('autoToggle').checked = false;
+        document.getElementById('dedupToggle').checked = false;
+        document.getElementById('commentsToggle').checked = false;
+        document.getElementById('publicToggle').checked = false;
+        document.getElementById('base64Toggle').checked = false;
+        toggleAuto();
+        document.querySelectorAll('#autoUrls .auto-url-row').forEach((row, i) => {
+            if (i > 0) { row.remove(); return; }
+            const u = row.querySelector('.auto-url');    if (u) u.value = '';
+            const h = row.querySelector('.auto-url-hwid'); if (h) { h.value = ''; h.style.display = 'none'; }
+            const c = row.querySelector('.auto-url-incy'); if (c) c.checked = false;
+        });
+        if (typeof togglePerUrlHwid === 'function') togglePerUrlHwid('auto');
+        document.getElementById('addUrlBtn').style.display = 'inline-flex';
+
+    } catch (e) {
+        btn.disabled = false;
+        btn.textContent = '💾 Сохранить подписку';
+        document.getElementById('saveError').textContent = 'Ошибка сети';
+    }
+}
+
+function copyResult() {
+    const text = document.getElementById('resultLink').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+        const btn = event.target;
+        const old = btn.textContent;
+        btn.textContent = '✅ Скопировано';
+        setTimeout(() => btn.textContent = old, 2000);
+    });
+}
+
+async function loadSubs() {
+    const container = document.getElementById('subsList');
+    container.innerHTML = '<div style="color:var(--hint); text-align:center; padding:40px;">Загрузка...</div>';
+
+    try {
+        const data = await api('get_subs', {});
+        if (!data.success) {
+            container.innerHTML = '<div style="color:var(--error); text-align:center; padding:40px;">Ошибка загрузки</div>';
+            return;
+        }
+
+        if (data.subs.length === 0) {
+            container.innerHTML = '<div style="color:var(--hint); text-align:center; padding:40px;">У вас пока нет подписок. Создайте первую во вкладке «Создать».</div>';
+            return;
+        }
+
+        let html = '';
+        data.subs.forEach(sub => {
+            const fullLink = SUB_BASE_URL + '/' + sub.link;
+            let badges = '';
+            if (sub.auto) badges += '<span class="badge">🔄 Авто</span>';
+            if (sub.dedup) badges += '<span class="badge badge-purple">🔄 Дедуп</span>';
+            if (sub.keep_comments) badges += '<span class="badge badge-cyan">💬 Комментарии</span>';
+            if (sub.public) badges += '<span class="badge badge-orange">🌐 Публичная</span>';
+            if (sub.base64) badges += '<span class="badge badge-pink">🔢 Base64</span>';
+
+            html += `
+            <div class="sub-card">
+                <div class="sub-info">
+                    <div class="sub-name">${escapeHtml(sub.name)}${badges}</div>
+                    <div class="sub-meta">${sub.lines} строк · Создано вами</div>
+                    <div class="sub-link">${escapeHtml(fullLink)}</div>
+                </div>
+                <div class="sub-actions">
+                    <button class="btn-copy" onclick="copyLink('${escapeHtml(fullLink)}')">📋 Копировать</button>
+                    <button class="btn-secondary" onclick="openEdit('${escapeHtml(sub.hash)}', '${escapeHtml(sub.name)}')">✏️ Изменить</button>
+                    ${sub.auto ? `
+                        <button class="btn-secondary" onclick="forceUpdate('${escapeHtml(sub.hash)}')">🔄 Обновить</button>
+                        <button class="btn-secondary" onclick="openSourcesInfo('${escapeHtml(sub.hash)}')">📊 Инфо</button>
+                    ` : ''}
+                    <button class="btn-danger" onclick="deleteSub('${escapeHtml(sub.hash)}')">🗑 Удалить</button>
+                </div>
+            </div>`;
+        });
+        container.innerHTML = html;
+
+    } catch (e) {
+        container.innerHTML = '<div style="color:var(--error); text-align:center; padding:40px;">Ошибка сети</div>';
+    }
+}
+
+async function loadPublicSubs() {
+    const container = document.getElementById('publicSubsList');
+    container.innerHTML = '<div style="color:var(--hint); text-align:center; padding:40px;">Загрузка...</div>';
+
+    try {
+        const data = await api('get_public_subs', {});
+        if (!data.success) {
+            container.innerHTML = '<div style="color:var(--error); text-align:center; padding:40px;">Ошибка загрузки</div>';
+            return;
+        }
+
+        if (data.subs.length === 0) {
+            container.innerHTML = '<div style="color:var(--hint); text-align:center; padding:40px;">Пока нет публичных подписок от других пользователей.</div>';
+            return;
+        }
+
+        let html = '';
+        data.subs.forEach(sub => {
+            const fullLink = SUB_BASE_URL + '/' + sub.link;
+            let badges = '';
+            if (sub.auto) badges += '<span class="badge">🔄 Авто</span>';
+            if (sub.dedup) badges += '<span class="badge badge-purple">🔄 Дедуп</span>';
+            if (sub.keep_comments) badges += '<span class="badge badge-cyan">💬 Комментарии</span>';
+            badges += '<span class="badge badge-orange">🌐 Публичная</span>';
+            if (sub.base64) badges += '<span class="badge badge-pink">🔢 Base64</span>';
+
+            html += `
+            <div class="sub-card">
+                <div class="sub-info">
+                    <div class="sub-name">${escapeHtml(sub.name)}${badges}</div>
+                    <div class="sub-meta">${sub.lines} строк · Автор: ${escapeHtml(sub.owner)}</div>
+                    <div class="sub-link">${escapeHtml(fullLink)}</div>
+                </div>
+                <div class="sub-actions">
+                    <button class="btn-copy" onclick="copyLink('${escapeHtml(fullLink)}')">📋 Копировать</button>
+                </div>
+            </div>`;
+        });
+        container.innerHTML = html;
+
+    } catch (e) {
+        container.innerHTML = '<div style="color:var(--error); text-align:center; padding:40px;">Ошибка сети</div>';
+    }
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function copyLink(link) {
+    navigator.clipboard.writeText(link).then(() => {
+        const btn = event.target;
+        const old = btn.textContent;
+        btn.textContent = '✅ Скопировано';
+        setTimeout(() => btn.textContent = old, 2000);
+    });
+}
+
+async function deleteSub(hash) {
+    if (!confirm('Удалить подписку? Это необратимо.')) return;
+
+    try {
+        const data = await api('delete_sub', { hash });
+        if (data.success) {
+            loadSubs();
+        } else {
+            alert(data.error);
+        }
+    } catch (e) {
+        alert('Ошибка сети');
+    }
+}
+
+async function openEdit(hash, name) {
+    try {
+        const data = await api('get_content', { hash });
+        if (!data.success) {
+            alert(data.error);
+            return;
+        }
+        document.getElementById('editHash').value = hash;
+        document.getElementById('editName').value = data.name || name;
+        document.getElementById('editContent').value = data.content;
+        document.getElementById('editError').textContent = '';
+        document.getElementById('editAppendWrap').style.display = 'none';
+        document.getElementById('editAppendUrl').value = '';
+
+        document.getElementById('editDedupToggle').checked = !!data.dedup;
+        document.getElementById('editCommentsToggle').checked = !!data.keep_comments;
+        document.getElementById('editPublicToggle').checked = !!data.public;
+        document.getElementById('editBase64Toggle').checked = !!data.base64;
+
+        let flags = [];
+        if (data.dedup) flags.push('🔄 Дедупликация включена');
+        if (data.keep_comments) flags.push('💬 Комментарии сохраняются');
+        if (data.public) flags.push('🌐 Публичная подписка');
+        if (data.base64) flags.push('🔢 Base64 включён');
+        document.getElementById('editFlags').textContent = flags.join(' · ');
+
+        const autoSection = document.getElementById('editAutoSection');
+        const makeAutoWrap = document.getElementById('editMakeAutoWrap');
+        const hwidField = document.getElementById('editAutoHwid');
+        const hwidMode = (data.hwid_mode === 'per_url') ? 'per_url' : 'common';
+        const hwidCommonCb = document.getElementById('editAutoHwidCommon');
+        if (hwidCommonCb) hwidCommonCb.checked = (hwidMode === 'common');
+        if (hwidField) hwidField.value = (hwidMode === 'common') ? (data.hwid || '') : '';
+
+        if (data.auto) {
+            autoSection.classList.add('active');
+            if (makeAutoWrap) makeAutoWrap.style.display = 'none';
+            const container = document.getElementById('editAutoUrls');
+            container.innerHTML = '';
+            const incyMap = data.incy || {};
+            const hwidsMap = data.hwids || {};
+            for (let i = 0; i < 5; i++) {
+                const url = data.urls[i] || '';
+                const hwidForRow = url ? (hwidsMap[url] || '') : '';
+                const row = makeUrlRow('edit-auto-url', 'edit-auto-url-incy', url, hwidForRow);
+                const cb = row.querySelector('.edit-auto-url-incy');
+                cb.checked = !!(url && incyMap[url]);
+                container.appendChild(row);
+            }
+            document.getElementById('editAutoPeriod').value = data.period || 3600;
+            togglePerUrlHwid('edit');
+        } else {
+            autoSection.classList.remove('active');
+            if (makeAutoWrap) makeAutoWrap.style.display = 'block';
+        }
+
+        document.getElementById('editModal').classList.add('active');
+    } catch (e) {
+        alert('Ошибка сети');
+    }
+}
+
+function closeEdit() {
+    document.getElementById('editModal').classList.remove('active');
+}
+
+function makeAuto() {
+    const wrap = document.getElementById('editMakeAutoWrap');
+    if (wrap) wrap.style.display = 'none';
+    const autoSection = document.getElementById('editAutoSection');
+    autoSection.classList.add('active');
+    const container = document.getElementById('editAutoUrls');
+    if (container.children.length === 0) {
+        for (let i = 0; i < 5; i++) {
+            container.appendChild(makeUrlRow('edit-auto-url', 'edit-auto-url-incy', ''));
+        }
+    }
+    document.getElementById('editAutoPeriod').value = '3600';
+    togglePerUrlHwid('edit');
+}
+
+async function autoSaveFlag(flagName, value) {
+    const hash = document.getElementById('editHash').value;
+    const dedup = flagName === 'dedup' ? value : document.getElementById('editDedupToggle').checked;
+    const keep_comments = flagName === 'keep_comments' ? value : document.getElementById('editCommentsToggle').checked;
+    const public_flag = flagName === 'public' ? value : document.getElementById('editPublicToggle').checked;
+    const base64 = flagName === 'base64' ? value : document.getElementById('editBase64Toggle').checked;
+
+    try {
+        const data = await api('update_flags', { hash, dedup: dedup ? 1 : 0, keep_comments: keep_comments ? 1 : 0, public: public_flag ? 1 : 0, base64: base64 ? 1 : 0 });
+        if (data.success) {
+            let flags = [];
+            if (dedup) flags.push('🔄 Дедупликация включена');
+            if (keep_comments) flags.push('💬 Комментарии сохраняются');
+            if (public_flag) flags.push('🌐 Публичная подписка');
+            if (base64) flags.push('🔢 Base64 включён');
+            document.getElementById('editFlags').textContent = flags.join(' · ');
+            loadSubs();
+        } else {
+            document.getElementById('editError').textContent = data.error;
+        }
+    } catch (e) {
+        document.getElementById('editError').textContent = 'Ошибка сети';
+    }
+}
+
+async function saveAll() {
+    const hash = document.getElementById('editHash').value;
+    const content = document.getElementById('editContent').value;
+    const dedup = document.getElementById('editDedupToggle').checked ? 1 : 0;
+    const keep_comments = document.getElementById('editCommentsToggle').checked ? 1 : 0;
+    const public_flag = document.getElementById('editPublicToggle').checked ? 1 : 0;
+    const base64 = document.getElementById('editBase64Toggle').checked ? 1 : 0;
+
+    let urls = [];
+    let incy_flags = [];
+    let period = 0;
+    let autoFlag = 0;
+    let subHwidMode = 'common';
+    let subHwid = '';
+    let subHwids = {};
+    const autoSection = document.getElementById('editAutoSection');
+    if (autoSection.classList.contains('active')) {
+        autoFlag = 1;
+        const commonCb = document.getElementById('editAutoHwidCommon');
+        const common = commonCb ? commonCb.checked : true;
+        subHwidMode = common ? 'common' : 'per_url';
+        document.querySelectorAll('#editAutoUrls .edit-auto-url').forEach(inp => {
+            const v = inp.value.trim();
+            if (!v) return;
+            urls.push(v);
+            const row = inp.closest('.auto-url-row');
+            const cb = row ? row.querySelector('.edit-auto-url-incy') : null;
+            incy_flags.push(cb && cb.checked ? 1 : 0);
+            if (!common) {
+                const hwInput = row ? row.querySelector('.edit-auto-url-hwid') : null;
+                const hv = hwInput ? hwInput.value.trim() : '';
+                if (hv) subHwids[v] = hv;
+            }
+        });
+        period = parseInt(document.getElementById('editAutoPeriod').value);
+        if (common) {
+            const hwidEl = document.getElementById('editAutoHwid');
+            subHwid = hwidEl ? hwidEl.value.trim() : '';
+        }
+    }
+
+    document.getElementById('editError').textContent = '';
+
+    const btn = event.target;
+    btn.disabled = true;
+    const originalText = btn.textContent;
+    btn.textContent = 'Сохранение...';
+
+    try {
+        const data = await api('save_all', {
+            hash,
+            content,
+            dedup,
+            keep_comments,
+            public: public_flag,
+            base64,
+            auto: autoFlag,
+            hwid_mode: subHwidMode,
+            hwid: subHwid,
+            hwids: subHwids,
+            urls,
+            incy_flags,
+            period
+        });
+
+        btn.disabled = false;
+        btn.textContent = originalText;
+
+        if (!data.success) {
+            document.getElementById('editError').textContent = data.error;
+            return;
+        }
+
+        closeEdit();
+        loadSubs();
+
+    } catch (e) {
+        btn.disabled = false;
+        btn.textContent = originalText;
+        document.getElementById('editError').textContent = 'Ошибка сети';
+    }
+}
+
+function clearSub() {
+    const hash = document.getElementById('editHash').value;
+    if (!confirm('Очистить ВСЕ содержимое этой подписки? Файл станет пустым.')) return;
+
+    api('clear_sub', { hash }).then(data => {
+        if (data.success) {
+            document.getElementById('editContent').value = '';
+            document.getElementById('editError').textContent = '';
+            loadSubs();
+        } else {
+            document.getElementById('editError').textContent = data.error;
+        }
+    }).catch(() => {
+        document.getElementById('editError').textContent = 'Ошибка сети';
+    });
+}
+
+function appendToSub() {
+    document.getElementById('editAppendWrap').style.display = 'block';
+    document.getElementById('editAppendUrl').focus();
+}
+
+function cancelAppend() {
+    document.getElementById('editAppendWrap').style.display = 'none';
+    document.getElementById('editAppendUrl').value = '';
+}
+
+async function doAppend() {
+    const hash = document.getElementById('editHash').value;
+    const url = document.getElementById('editAppendUrl').value.trim();
+    document.getElementById('editError').textContent = '';
+
+    if (!url) {
+        document.getElementById('editError').textContent = 'Введите ссылку на подписку';
+        return;
+    }
+
+    const btn = event.target;
+    btn.disabled = true;
+    btn.textContent = 'Загрузка...';
+
+    try {
+        const data = await api('append_sub', { hash, sub_url: url });
+        btn.disabled = false;
+        btn.textContent = '✅ Подтвердить добавление';
+
+        if (!data.success) {
+            document.getElementById('editError').textContent = data.error;
+            return;
+        }
+
+        document.getElementById('editContent').value = data.content;
+        document.getElementById('editAppendUrl').value = '';
+        document.getElementById('editAppendWrap').style.display = 'none';
+        loadSubs();
+
+    } catch (e) {
+        btn.disabled = false;
+        btn.textContent = '✅ Подтвердить добавление';
+        document.getElementById('editError').textContent = 'Ошибка сети';
+    }
+}
+
+async function forceUpdate(hash) {
+    const targetHash = hash || document.getElementById('editHash').value;
+    const btn = event.target;
+    const originalText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Обновление...';
+
+    try {
+        const data = await api('force_update', { hash: targetHash });
+        btn.disabled = false;
+        btn.textContent = originalText;
+        if (data.success) {
+            alert('Подписка обновлена!');
+            loadSubs();
+        } else {
+            alert(data.error || 'Ошибка');
+        }
+    } catch (e) {
+        btn.disabled = false;
+        btn.textContent = originalText;
+        alert('Ошибка сети');
+    }
+}
+
+async function forceUpdateAll() {
+    if (!confirm('Обновить все автообновляемые подписки?')) return;
+
+    const btn = document.getElementById('updateAllBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Обновление...';
+
+    try {
+        const data = await api('force_update_all', {});
+        btn.disabled = false;
+        btn.textContent = '🔄 Обновить все';
+
+        if (data.success) {
+            alert(`Обновлено: ${data.updated}, не удалось: ${data.failed}`);
+            loadSubs();
+        } else {
+            alert(data.error || 'Ошибка');
+        }
+    } catch (e) {
+        btn.disabled = false;
+        btn.textContent = '🔄 Обновить все';
+        alert('Ошибка сети');
+    }
+}
+
+// --- Sources Info ---
+function formatBytes(bytes) {
+    if (!bytes || bytes <= 0) return '0 B';
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(1024));
+    const val = bytes / Math.pow(1024, i);
+    return val.toFixed(2) + ' ' + units[i];
+}
+
+function formatDate(ts) {
+    if (!ts) return '—';
+    return new Date(ts * 1000).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+async function openSourcesInfo(hash) {
+    try {
+        const data = await api('get_sources_info', { hash });
+        if (!data.success) {
+            alert(data.error);
+            return;
+        }
+        document.getElementById('sourcesInfoHash').value = hash;
+        renderSourcesInfo(data.sources);
+        document.getElementById('sourcesInfoModal').classList.add('active');
+    } catch (e) {
+        alert('Ошибка сети');
+    }
+}
+
+function renderSourcesInfo(sources) {
+    const container = document.getElementById('sourcesInfoList');
+    if (!sources || sources.length === 0) {
+        container.innerHTML = '<div style="color:var(--hint); text-align:center; padding:20px;">Нет данных. Выполните обновление подписки.</div>';
+        return;
+    }
+    let html = '';
+    sources.forEach(src => {
+        const total = src.total || 0;
+        const used = (src.upload || 0) + (src.download || 0);
+        const pct = total > 0 ? Math.round((used / total) * 100) : 0;
+
+        html += `
+        <div class="source-card">
+            <div class="source-url">${escapeHtml(src.url)}</div>
+            <div class="metrics-grid">
+                <div class="metric">
+                    <div class="metric-label">Загружено ↑</div>
+                    <div class="metric-value">${formatBytes(src.upload)}</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Скачано ↓</div>
+                    <div class="metric-value">${formatBytes(src.download)}</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Всего</div>
+                    <div class="metric-value">${formatBytes(src.total)}</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Осталось</div>
+                    <div class="metric-value" style="color:var(--success);">${formatBytes(src.remaining)}</div>
+                </div>
+            </div>
+            <div class="progress-wrap">
+                <div class="progress-label">Использовано: ${pct}%</div>
+                <div class="progress-bg">
+                    <div class="progress-fill" style="width:${pct}%;"></div>
+                </div>
+            </div>
+            <div class="source-footer">
+                <span>⏳ Истекает: ${src.expire_date ? escapeHtml(src.expire_date) : '—'}</span>
+                <span style="color:var(--hint);">Обновлено: ${formatDate(src.fetched_at)}</span>
+            </div>
+        </div>`;
+    });
+    container.innerHTML = html;
+}
+
+function closeSourcesInfo() {
+    document.getElementById('sourcesInfoModal').classList.remove('active');
+}
+
+// Settings
+async function openSettings() {
+    try {
+        const data = await api('get_settings', {});
+        document.getElementById('settingsHwid').value = data.hwid_seed || '';
+        document.getElementById('settingsHwidCustom').value = data.hwid_custom || '';
+
+        const incyInput = document.getElementById('settingsHwidIncy');
+        if (incyInput) incyInput.value = data.hwid_incy || '';
+        const incyCur = document.getElementById('settingsHwidIncyCurrent');
+        if (incyCur) {
+            incyCur.textContent = 'Сейчас для INCY уходит: ' + (data.hwid_incy_current || '—')
+                + (data.hwid_incy_source === 'incy' ? ' (свой)' : ' (как в Happ)');
+        }
+        const cur = document.getElementById('settingsHwidCurrent');
+        if (cur) {
+            cur.textContent = 'Сейчас уходит X-Hwid: ' + (data.hwid_current || '—')
+                + (data.hwid_source === 'custom' ? ' (свой)' : ' (из seed)');
+        }
+        document.getElementById('settingsModal').classList.add('active');
+    } catch (e) {
+        alert('Ошибка загрузки настроек');
+    }
+}
+
+function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('active');
+}
+
+async function saveSettings() {
+    const hwid_seed = document.getElementById('settingsHwid').value.trim();
+    const hwid_custom = document.getElementById('settingsHwidCustom').value.trim();
+    const incyEl = document.getElementById('settingsHwidIncy');
+    const hwid_incy = incyEl ? incyEl.value.trim() : '';
+    const errorBox = document.getElementById('settingsError');
+    errorBox.textContent = '';
+
+    const clean = hwid_custom.replace(/["'`\s]/g, '').replace(/^0x/i, '').replace(/[-:_.]/g, '').toLowerCase();
+    if (clean !== '' && !/^[0-9a-f]{4,64}$/.test(clean)) {
+        errorBox.textContent = 'Свой HWID: только hex-символы 0-9, a-f (обычно 16 знаков)';
+        return;
+    }
+
+    if (hwid_incy !== '') {
+        const bare = hwid_incy.replace(/["'`\s]/g, '');
+        const okUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(bare);
+        const okHex  = /^[0-9a-f]{32}$/i.test(bare.replace(/[-:_.]/g, ''));
+        if (!okUuid && !okHex) {
+            errorBox.textContent = 'HWID для INCY: нужен UUID вида D7E0268E-3C47-8A9F-609C-0D9F27E2640A или 32 hex-символа';
+            return;
+        }
+    }
+
+    try {
+        const data = await api('save_settings', { hwid_seed, hwid_custom: clean, hwid_incy });
+        if (data.success) {
+            closeSettings();
+            if ((data.hwid_changed || data.hwid_incy_changed) && confirm('HWID изменён. Обновить подписки сейчас, чтобы они вышли с новым HWID?')) {
+                forceUpdateAll();
+            } else {
+                alert('Настройки сохранены');
+            }
+        } else {
+            document.getElementById('settingsError').textContent = data.error || 'Ошибка';
+        }
+    } catch (e) {
+        document.getElementById('settingsError').textContent = 'Ошибка сети';
+    }
+}
+
+// Закрытие модалок по клику вне их
+document.getElementById('editModal').addEventListener('click', function(e) {
+    if (e.target === this) closeEdit();
+});
+document.getElementById('settingsModal').addEventListener('click', function(e) {
+    if (e.target === this) closeSettings();
+});
+document.getElementById('sourcesInfoModal').addEventListener('click', function(e) {
+    if (e.target === this) closeSourcesInfo();
+});
+
+// Enter в поле пароля
+document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') doLogin();
+});
+</script>
+
+</body>
+</html>
